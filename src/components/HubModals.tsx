@@ -36,6 +36,7 @@ import {
   type ServerLeaderboardEntry,
 } from '../services/liveApi';
 import { useRoomSocket } from '../services/roomSocket';
+import { buildInviteShareUrl } from '../services/apiBase';
 import { useLobbyVoice } from '../services/useLobbyVoice';
 import { soundFx } from '../utils/soundFx';
 import { CosmeticsShop, type ShopSectionTab } from './CosmeticsShop';
@@ -258,7 +259,7 @@ export const HubModals: React.FC<HubModalsProps> = ({
   };
 
   const handleCopyLink = (code: string) => {
-    const url = `${window.location.origin}/?room=${encodeURIComponent(code)}`;
+    const url = buildInviteShareUrl(code);
     navigator.clipboard?.writeText(url).catch(() => {});
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 1800);

@@ -6,6 +6,7 @@ import type {
   PreviousWeekWinnerSummary,
   TournamentId,
 } from '../logic/tournamentEngine';
+import { buildApiUrl } from './apiBase';
 
 export type { RoomVoiceAttachment };
 
@@ -82,7 +83,7 @@ async function parseJsonOrThrow<T>(res: Response): Promise<T> {
 export async function fetchLiveSongs(
   genre: 'persian' | 'nostalgia' | 'pop' | 'cinema'
 ): Promise<LiveSongRound[]> {
-  const res = await fetch(`/api/live/songs?genre=${encodeURIComponent(genre)}`);
+  const res = await fetch(buildApiUrl(`/api/live/songs?genre=${encodeURIComponent(genre)}`));
   const data = await parseJsonOrThrow<{ rounds: LiveSongRound[] }>(res);
   return data.rounds;
 }
@@ -90,20 +91,22 @@ export async function fetchLiveSongs(
 export async function fetchLiveWikiTrivia(
   difficulty: 'balanced' | 'challenging' = 'balanced'
 ): Promise<LiveTriviaItem[]> {
-  const res = await fetch(`/api/live/wikipedia-trivia?difficulty=${encodeURIComponent(difficulty)}`);
+  const res = await fetch(
+    buildApiUrl(`/api/live/wikipedia-trivia?difficulty=${encodeURIComponent(difficulty)}`)
+  );
   const data = await parseJsonOrThrow<{ questions: LiveTriviaItem[] }>(res);
   return data.questions;
 }
 
 export async function fetchLiveWikiWords(): Promise<LiveWordItem[]> {
-  const res = await fetch('/api/live/wikipedia-words');
+  const res = await fetch(buildApiUrl('/api/live/wikipedia-words'));
   const data = await parseJsonOrThrow<{ words: LiveWordItem[] }>(res);
   return data.words;
 }
 
 export async function fetchAiStatus(): Promise<boolean> {
   try {
-    const res = await fetch('/api/live/ai-status');
+    const res = await fetch(buildApiUrl('/api/live/ai-status'));
     const data = await parseJsonOrThrow<{ available: boolean }>(res);
     return data.available;
   } catch {
@@ -112,7 +115,7 @@ export async function fetchAiStatus(): Promise<boolean> {
 }
 
 export async function fetchAiTrivia(topic: string, difficulty: string): Promise<LiveTriviaItem[]> {
-  const res = await fetch('/api/live/ai-trivia', {
+  const res = await fetch(buildApiUrl('/api/live/ai-trivia'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ topic, difficulty }),
@@ -122,7 +125,7 @@ export async function fetchAiTrivia(topic: string, difficulty: string): Promise<
 }
 
 export async function fetchAiMafiaCase(): Promise<MafiaMysteryCase> {
-  const res = await fetch('/api/live/ai-mafia', { method: 'POST' });
+  const res = await fetch(buildApiUrl('/api/live/ai-mafia'), { method: 'POST' });
   const data = await parseJsonOrThrow<{ mysteryCase: MafiaMysteryCase }>(res);
   return data.mysteryCase;
 }
@@ -134,7 +137,7 @@ export async function interrogateMafiaSuspect(payload: {
   question: string;
   nightReport: string;
 }): Promise<string> {
-  const res = await fetch('/api/live/ai-mafia/interrogate', {
+  const res = await fetch(buildApiUrl('/api/live/ai-mafia/interrogate'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -148,7 +151,7 @@ export async function fetchAiMafiaDebate(payload: {
   nightSummary: string;
   playerStatement: string;
 }): Promise<Array<{ speaker: string; text: string; accused: string }>> {
-  const res = await fetch('/api/live/ai-mafia/debate', {
+  const res = await fetch(buildApiUrl('/api/live/ai-mafia/debate'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -160,7 +163,7 @@ export async function fetchAiMafiaDebate(payload: {
 }
 
 export async function fetchAiTruthOrDare(vibe: string, type: 'truth' | 'dare'): Promise<string> {
-  const res = await fetch('/api/live/ai-truth-dare', {
+  const res = await fetch(buildApiUrl('/api/live/ai-truth-dare'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ vibe, type }),
@@ -177,7 +180,7 @@ export interface TournamentOverviewResponse {
 }
 
 export async function fetchServerLeaderboard(): Promise<ServerLeaderboardEntry[]> {
-  const res = await fetch('/api/hub/leaderboard');
+  const res = await fetch(buildApiUrl('/api/hub/leaderboard'));
   const data = await parseJsonOrThrow<{ leaderboard: ServerLeaderboardEntry[] }>(res);
   return data.leaderboard;
 }
@@ -194,7 +197,7 @@ export async function submitServerMatchResult(payload: {
   tournamentPointsAdded?: number;
   affectedTournamentIds?: TournamentId[];
 }> {
-  const res = await fetch('/api/hub/match-result', {
+  const res = await fetch(buildApiUrl('/api/hub/match-result'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -207,7 +210,7 @@ export async function submitServerMatchResult(payload: {
 }
 
 export async function fetchWeeklyTournaments(playerName: string): Promise<TournamentOverviewResponse> {
-  const res = await fetch(`/api/tournaments?player=${encodeURIComponent(playerName)}`);
+  const res = await fetch(buildApiUrl(`/api/tournaments?player=${encodeURIComponent(playerName)}`));
   return parseJsonOrThrow<TournamentOverviewResponse>(res);
 }
 
@@ -216,7 +219,7 @@ export async function joinWeeklyTournament(
   playerName: string,
   level: number
 ): Promise<TournamentOverviewResponse & { enrolledNow: boolean }> {
-  const res = await fetch(`/api/tournaments/${encodeURIComponent(tournamentId)}/join`, {
+  const res = await fetch(buildApiUrl(`/api/tournaments/${encodeURIComponent(tournamentId)}/join`), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ playerName, level }),
@@ -230,7 +233,7 @@ export async function claimWeeklyTournamentReward(
   milestoneId: string,
   weekKey?: string
 ): Promise<TournamentOverviewResponse & { coinsGranted: number; gemsGranted: number }> {
-  const res = await fetch(`/api/tournaments/${encodeURIComponent(tournamentId)}/claim`, {
+  const res = await fetch(buildApiUrl(`/api/tournaments/${encodeURIComponent(tournamentId)}/claim`), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ playerName, milestoneId, weekKey }),
@@ -245,7 +248,7 @@ export async function syncServerPlayerAvatar(
   avatarId: string
 ): Promise<void> {
   try {
-    await fetch('/api/hub/avatar', {
+    await fetch(buildApiUrl('/api/hub/avatar'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ playerName, avatarId }),
@@ -256,7 +259,7 @@ export async function syncServerPlayerAvatar(
 }
 
 export async function fetchLiveRooms(): Promise<LiveGameRoom[]> {
-  const res = await fetch('/api/rooms');
+  const res = await fetch(buildApiUrl('/api/rooms'));
   const data = await parseJsonOrThrow<{ rooms: LiveGameRoom[] }>(res);
   return data.rooms;
 }
@@ -267,7 +270,7 @@ export async function createLiveRoom(payload: {
   hostName: string;
   avatarId?: string;
 }): Promise<LiveGameRoom> {
-  const res = await fetch('/api/rooms', {
+  const res = await fetch(buildApiUrl('/api/rooms'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -281,7 +284,7 @@ export async function joinLiveRoom(
   playerName: string,
   avatarId?: string
 ): Promise<LiveGameRoom> {
-  const res = await fetch(`/api/rooms/${encodeURIComponent(code)}/join`, {
+  const res = await fetch(buildApiUrl(`/api/rooms/${encodeURIComponent(code)}/join`), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ playerName, avatarId }),
@@ -291,7 +294,7 @@ export async function joinLiveRoom(
 }
 
 export async function getLiveRoom(code: string): Promise<LiveGameRoom> {
-  const res = await fetch(`/api/rooms/${encodeURIComponent(code)}`);
+  const res = await fetch(buildApiUrl(`/api/rooms/${encodeURIComponent(code)}`));
   const data = await parseJsonOrThrow<{ room: LiveGameRoom }>(res);
   return data.room;
 }
@@ -303,7 +306,7 @@ export async function sendRoomChat(
   stickerId?: string,
   avatarId?: string
 ): Promise<LiveGameRoom> {
-  const res = await fetch(`/api/rooms/${encodeURIComponent(code)}/chat`, {
+  const res = await fetch(buildApiUrl(`/api/rooms/${encodeURIComponent(code)}/chat`), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ sender, text, stickerId, avatarId }),
@@ -317,7 +320,7 @@ export async function verifyEsmFamilEntries(
   entries: Partial<Record<string, string>>
 ): Promise<Record<string, boolean>> {
   try {
-    const res = await fetch('/api/esm-famil/verify', {
+    const res = await fetch(buildApiUrl('/api/esm-famil/verify'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ letter, entries }),

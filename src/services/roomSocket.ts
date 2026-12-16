@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { buildRoomWsUrl } from './apiBase';
 import type { LiveGameRoom } from './liveApi';
 
 export type SocketConnectionStatus = 'disconnected' | 'connecting' | 'connected';
@@ -57,10 +58,7 @@ export function useRoomSocket(
     const connect = () => {
       if (unmounted) return;
       setStatus('connecting');
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const url = `${proto}//${window.location.host}/ws?room=${encodeURIComponent(
-        roomCode
-      )}&player=${encodeURIComponent(playerName)}`;
+      const url = buildRoomWsUrl(roomCode, playerName);
 
       const ws = new WebSocket(url);
       wsRef.current = ws;

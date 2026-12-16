@@ -58,6 +58,7 @@ import {
   isValidAvatarId,
   isValidStickerId,
 } from './src/logic/cosmeticsCatalog.ts';
+import { isCapacitorOrLocalOrigin } from './src/logic/apiUrlUtils.ts';
 import type { GameId } from './src/data/gamesCatalog.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -827,6 +828,20 @@ async function buildDuelPayloadForGame(gameId: string): Promise<Record<string, u
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '256kb' }));
+  app.use('/api', (req, res, next) => {
+    const origin = req.headers.origin;
+    const appUrl = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
+    if (origin && (isCapacitorOrLocalOrigin(origin) || (appUrl && origin === appUrl))) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    }
+    if (req.method === 'OPTIONS') {
+      return res.sendStatus(204);
+    }
+    return next();
+  });
   const server = http.createServer(app);
   const wss = new WebSocketServer({ server, path: '/ws' });
 

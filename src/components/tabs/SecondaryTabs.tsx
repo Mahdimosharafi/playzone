@@ -45,6 +45,7 @@ import {
   type LiveGameRoom,
 } from '../../services/liveApi';
 import { useRoomSocket } from '../../services/roomSocket';
+import { buildInviteShareUrl } from '../../services/apiBase';
 import { useLobbyVoice } from '../../services/useLobbyVoice';
 import { GameCard } from '../GameCard';
 import { saveActiveVoiceHandoffRoom } from '../../logic/lobbyVoiceUtils';
@@ -414,7 +415,7 @@ export const FriendsTab: React.FC<{
               <button
                 type="button"
                 onClick={() => {
-                  const link = `${window.location.origin}/?room=${encodeURIComponent(activeRoomCode)}`;
+                  const link = buildInviteShareUrl(activeRoomCode);
                   navigator.clipboard?.writeText(link).catch(() => {});
                   setCopiedLink(true);
                   setTimeout(() => setCopiedLink(false), 1800);

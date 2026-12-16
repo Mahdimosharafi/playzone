@@ -77,6 +77,7 @@ import {
   type LetterFeedback,
 } from '../../logic/wordGuess';
 import { verifyEsmFamilEntries, type LiveSongRound } from '../../services/liveApi';
+import { buildInviteShareUrl } from '../../services/apiBase';
 import {
   isUnoCardPlayable,
   UNO_COLOR_META,
@@ -553,7 +554,7 @@ export const LiveRoomArena: React.FC<{
   }, [match, room, playerName, game.rewardCoins, game.rewardXp, onComplete]);
 
   const handleCopyInviteLink = () => {
-    const url = `${window.location.origin}/?room=${encodeURIComponent(roomCode)}`;
+    const url = buildInviteShareUrl(roomCode);
     navigator.clipboard?.writeText(url).catch(() => {});
     soundFx.success();
     setCopiedLink(true);
