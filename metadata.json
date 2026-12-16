@@ -1,0 +1,6 @@
+{
+  "name": "PlayZone",
+  "description": "دنیای بازی‌ها، در دستان شماست! پلتفرم جامع بازی‌های آنلاین و گروهی فارسی",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
