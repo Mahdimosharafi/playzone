@@ -1,10 +1,16 @@
 import type { GameId } from '../data/gamesCatalog';
 import {
+  DEFAULT_AMBIENT_TRACK,
   DEFAULT_LOSE_SOUND_EFFECT,
+  DEFAULT_UI_SOUND_EFFECT,
   DEFAULT_WIN_SOUND_EFFECT,
+  normalizeAmbientMusicTrack,
   normalizeLoseSoundEffect,
+  normalizeUiSoundEffect,
   normalizeWinSoundEffect,
+  type AmbientMusicTrackId,
   type LoseSoundEffectId,
+  type UiSoundEffectId,
   type WinSoundEffectId,
 } from './audioPresets';
 import {
@@ -50,6 +56,8 @@ export interface PlayerState {
   musicVolume: number;
   winSoundEffect: WinSoundEffectId;
   loseSoundEffect: LoseSoundEffectId;
+  uiSoundEffect: UiSoundEffectId;
+  ambientTrack: AmbientMusicTrackId;
   animationsEnabled: boolean;
   equippedAvatar: string;
   ownedAvatars: string[];
@@ -76,6 +84,8 @@ export function createInitialPlayerState(): PlayerState {
     musicVolume: 70,
     winSoundEffect: DEFAULT_WIN_SOUND_EFFECT,
     loseSoundEffect: DEFAULT_LOSE_SOUND_EFFECT,
+    uiSoundEffect: DEFAULT_UI_SOUND_EFFECT,
+    ambientTrack: DEFAULT_AMBIENT_TRACK,
     animationsEnabled: true,
     equippedAvatar: 'classic-neon',
     ownedAvatars: ['classic-neon'],
@@ -247,6 +257,8 @@ export function updateAudioSettings(
     musicVolume?: number;
     winSoundEffect?: WinSoundEffectId;
     loseSoundEffect?: LoseSoundEffectId;
+    uiSoundEffect?: UiSoundEffectId;
+    ambientTrack?: AmbientMusicTrackId;
   }
 ): PlayerState {
   let nextSoundEnabled = state.soundEnabled;
@@ -255,6 +267,8 @@ export function updateAudioSettings(
   let nextMusicVolume = normalizeVolumePercent(state.musicVolume, 70);
   let nextWinSound = normalizeWinSoundEffect(state.winSoundEffect);
   let nextLoseSound = normalizeLoseSoundEffect(state.loseSoundEffect);
+  let nextUiSound = normalizeUiSoundEffect(state.uiSoundEffect);
+  let nextAmbientTrack = normalizeAmbientMusicTrack(state.ambientTrack);
 
   if (typeof patch.sfxVolume === 'number') {
     nextSfxVolume = normalizeVolumePercent(patch.sfxVolume, nextSfxVolume);
@@ -284,6 +298,14 @@ export function updateAudioSettings(
     nextLoseSound = normalizeLoseSoundEffect(patch.loseSoundEffect, nextLoseSound);
   }
 
+  if (patch.uiSoundEffect !== undefined) {
+    nextUiSound = normalizeUiSoundEffect(patch.uiSoundEffect, nextUiSound);
+  }
+
+  if (patch.ambientTrack !== undefined) {
+    nextAmbientTrack = normalizeAmbientMusicTrack(patch.ambientTrack, nextAmbientTrack);
+  }
+
   return {
     ...state,
     soundEnabled: nextSoundEnabled,
@@ -292,6 +314,8 @@ export function updateAudioSettings(
     musicVolume: nextMusicVolume,
     winSoundEffect: nextWinSound,
     loseSoundEffect: nextLoseSound,
+    uiSoundEffect: nextUiSound,
+    ambientTrack: nextAmbientTrack,
   };
 }
 

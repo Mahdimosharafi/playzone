@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { BookOpen, ChevronLeft, Flame, ShoppingBag, Target, Trophy } from 'lucide-react';
 import { GAMES_CATALOG, type GameId, type GameMeta } from './data/gamesCatalog';
 import {
+  normalizeAmbientMusicTrack,
   normalizeLoseSoundEffect,
+  normalizeUiSoundEffect,
   normalizeWinSoundEffect,
 } from './logic/audioPresets';
 import {
@@ -102,6 +104,8 @@ function loadPlayerState(): PlayerState {
     const musicVolume = normalizeVolumePercent(parsed.musicVolume, musicEnabled ? defaults.musicVolume : 0);
     const winSoundEffect = normalizeWinSoundEffect(parsed.winSoundEffect, defaults.winSoundEffect);
     const loseSoundEffect = normalizeLoseSoundEffect(parsed.loseSoundEffect, defaults.loseSoundEffect);
+    const uiSoundEffect = normalizeUiSoundEffect(parsed.uiSoundEffect, defaults.uiSoundEffect);
+    const ambientTrack = normalizeAmbientMusicTrack(parsed.ambientTrack, defaults.ambientTrack);
     return {
       ...defaults,
       ...parsed,
@@ -112,6 +116,8 @@ function loadPlayerState(): PlayerState {
       musicVolume,
       winSoundEffect,
       loseSoundEffect,
+      uiSoundEffect,
+      ambientTrack,
       equippedAvatar,
       ownedAvatars,
       ownedStickerPacks: getOwnedStickerPackList(parsed.ownedStickerPacks),
@@ -156,6 +162,8 @@ export default function App() {
       musicVolume: player.musicVolume,
       winSoundEffect: player.winSoundEffect,
       loseSoundEffect: player.loseSoundEffect,
+      uiSoundEffect: player.uiSoundEffect,
+      ambientTrack: player.ambientTrack,
     });
   }, [player]);
 

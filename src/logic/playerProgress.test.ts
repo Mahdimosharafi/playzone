@@ -111,4 +111,23 @@ test('updateAudioSettings adjusts sound effect and music volumes independently w
     winSoundEffect: 'nonexistent' as unknown as 'fanfare',
   });
   assert.equal(invalidIgnored.winSoundEffect, 'arcade');
+
+  // UI click SFX and background ambient track update independently and validate fallback
+  assert.equal(initial.uiSoundEffect, 'classic');
+  assert.equal(initial.ambientTrack, 'off');
+
+  const uiAndAmbient = updateAudioSettings(invalidIgnored, {
+    uiSoundEffect: 'crystal',
+    ambientTrack: 'oasis-harp',
+  });
+  assert.equal(uiAndAmbient.uiSoundEffect, 'crystal');
+  assert.equal(uiAndAmbient.ambientTrack, 'oasis-harp');
+  assert.equal(uiAndAmbient.winSoundEffect, 'arcade');
+
+  const badTrackIgnored = updateAudioSettings(uiAndAmbient, {
+    uiSoundEffect: 'bad-ui' as unknown as 'classic',
+    ambientTrack: 'bad-track' as unknown as 'off',
+  });
+  assert.equal(badTrackIgnored.uiSoundEffect, 'crystal');
+  assert.equal(badTrackIgnored.ambientTrack, 'oasis-harp');
 });

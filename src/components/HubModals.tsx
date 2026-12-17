@@ -19,9 +19,13 @@ import {
 import type { GameId } from '../data/gamesCatalog';
 import { GAMES_CATALOG } from '../data/gamesCatalog';
 import {
+  AMBIENT_MUSIC_TRACKS,
   LOSE_SOUND_PRESETS,
+  UI_SOUND_PRESETS,
   WIN_SOUND_PRESETS,
+  type AmbientMusicTrackId,
   type LoseSoundEffectId,
+  type UiSoundEffectId,
   type WinSoundEffectId,
 } from '../logic/audioPresets';
 import type { AvatarId, StickerPackId } from '../logic/cosmeticsCatalog';
@@ -102,6 +106,8 @@ interface HubModalsProps {
     musicVolume?: number;
     winSoundEffect?: WinSoundEffectId;
     loseSoundEffect?: LoseSoundEffectId;
+    uiSoundEffect?: UiSoundEffectId;
+    ambientTrack?: AmbientMusicTrackId;
   }) => void;
   onToggleAnimations: () => void;
   onResetProgress: () => void;
@@ -277,6 +283,8 @@ export const HubModals: React.FC<HubModalsProps> = ({
             ? 'max-w-5xl'
             : modal === 'shop' || modal === 'missions'
             ? 'max-w-2xl'
+            : modal === 'settings'
+            ? 'max-w-xl'
             : 'max-w-md'
         } rounded-3xl bg-[#120e24] border border-violet-500/35 shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-5 sm:p-6 text-right max-h-[88vh] overflow-y-auto`}
       >
@@ -721,8 +729,8 @@ export const HubModals: React.FC<HubModalsProps> = ({
             <div className="space-y-3">
               {/* Sound Effects Volume Control */}
               <div className="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
                     {effectiveSfx > 0 ? (
                       <Volume2 className="w-5 h-5 text-violet-400 shrink-0" />
                     ) : (
@@ -730,9 +738,9 @@ export const HubModals: React.FC<HubModalsProps> = ({
                     )}
                     <label
                       htmlFor="settings-sfx-volume"
-                      className="text-sm font-bold text-white cursor-pointer truncate"
+                      className="text-sm font-bold text-white cursor-pointer"
                     >
-                      صدای افکت‌های صوتی
+                      افکت‌های صوتی
                     </label>
                   </div>
 
@@ -786,10 +794,10 @@ export const HubModals: React.FC<HubModalsProps> = ({
                 </div>
               </div>
 
-              {/* Music Volume Control */}
-              <div className="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
+              {/* Music Volume & Background Ambient Track Selector */}
+              <div className="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
                     <Music
                       className={`w-5 h-5 shrink-0 ${
                         effectiveMusic > 0 ? 'text-cyan-400' : 'text-slate-400'
@@ -797,9 +805,9 @@ export const HubModals: React.FC<HubModalsProps> = ({
                     />
                     <label
                       htmlFor="settings-music-volume"
-                      className="text-sm font-bold text-white cursor-pointer truncate"
+                      className="text-sm font-bold text-white cursor-pointer"
                     >
-                      صدای موسیقی و آهنگ‌ها
+                      موسیقی و پس‌زمینه
                     </label>
                   </div>
 
@@ -813,7 +821,7 @@ export const HubModals: React.FC<HubModalsProps> = ({
                     </span>
                     <button
                       type="button"
-                      onClick={() => soundFx.previewMusic()}
+                      onClick={() => soundFx.previewMusic(player.ambientTrack)}
                       disabled={effectiveMusic === 0}
                       aria-label="تست صدای موسیقی"
                       className="px-2 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 disabled:opacity-40 border border-cyan-400/35 text-cyan-200 text-[11px] font-bold cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
@@ -853,28 +861,146 @@ export const HubModals: React.FC<HubModalsProps> = ({
                     className="w-full h-2 rounded-lg bg-white/15 accent-cyan-400 cursor-pointer"
                   />
                 </div>
+
+                <div className="pt-2 border-t border-white/10 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="text-xs font-bold text-cyan-200">
+                      آهنگ پس‌زمینه ({AMBIENT_MUSIC_TRACKS.length - 1} قطعه)
+                    </span>
+                    {player.ambientTrack !== 'off' && (
+                      <span
+                        data-testid="active-ambient-track"
+                        className="text-[11px] font-bold text-emerald-300"
+                      >
+                        {effectiveMusic > 0
+                          ? `در حال پخش: ${
+                              AMBIENT_MUSIC_TRACKS.find((t) => t.id === player.ambientTrack)?.label
+                            }`
+                          : 'صدای موسیقی خاموش است'}
+                      </span>
+                    )}
+                  </div>
+
+                  <div
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+                    role="group"
+                    aria-label="آهنگ‌های پس‌زمینه محیطی"
+                  >
+                    {AMBIENT_MUSIC_TRACKS.map((track) => {
+                      const selected = player.ambientTrack === track.id;
+                      return (
+                        <button
+                          key={track.id}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => {
+                            if (track.id === 'off') {
+                              onUpdateAudioSettings?.({ ambientTrack: 'off' });
+                              return;
+                            }
+                            onUpdateAudioSettings?.({
+                              ambientTrack: track.id,
+                              musicEnabled: true,
+                            });
+                            soundFx.resumeAmbientOnGesture();
+                          }}
+                          className={`flex flex-col items-start text-right px-3 py-2.5 rounded-xl border transition-colors cursor-pointer ${
+                            selected
+                              ? 'bg-cyan-500/18 border-cyan-400/60 text-white'
+                              : 'bg-[#090713]/80 border-white/10 hover:border-cyan-400/35 text-slate-200'
+                          }`}
+                        >
+                          <div className="w-full flex items-center justify-between gap-2">
+                            <span className="text-xs font-extrabold">{track.label}</span>
+                            <span
+                              className={`text-[10px] font-bold ${
+                                selected ? 'text-cyan-200' : 'text-slate-400'
+                              }`}
+                            >
+                              {track.bpmLabel}
+                            </span>
+                          </div>
+                          <span className="mt-0.5 text-[11px] text-slate-400 line-clamp-1">
+                            {track.mood}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
-              {/* Custom Win / Loss Sound Effect Selectors */}
+              {/* Custom UI, Win & Loss Sound Effect Presets */}
               <div className="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-sm font-bold text-white">
                     <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>افکت صوتی برد و باخت</span>
+                    <span>پیش‌تنظیم افکت‌های صوتی</span>
                   </div>
                   {effectiveSfx === 0 && (
                     <span className="text-[11px] text-slate-400">صدای افکت‌ها خاموش است</span>
                   )}
                 </div>
 
+                {/* UI Click Sound Preset */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-violet-300">
+                      صدای کلیک و رابط کاربری
+                    </span>
+                    <button
+                      type="button"
+                      disabled={effectiveSfx === 0 || player.uiSoundEffect === 'silent'}
+                      onClick={() => soundFx.previewUiEffect(player.uiSoundEffect)}
+                      aria-label="تست صدای کلیک"
+                      className="px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 disabled:opacity-40 border border-violet-400/35 text-violet-200 text-[11px] font-bold cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
+                    >
+                      تست کلیک
+                    </button>
+                  </div>
+                  <div
+                    className="grid grid-cols-2 sm:grid-cols-3 gap-1.5"
+                    role="group"
+                    aria-label="انتخاب افکت صدای کلیک"
+                  >
+                    {UI_SOUND_PRESETS.map((preset) => {
+                      const active = player.uiSoundEffect === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => {
+                            onUpdateAudioSettings?.({ uiSoundEffect: preset.id });
+                            if (effectiveSfx > 0 && preset.id !== 'silent') {
+                              soundFx.previewUiEffect(preset.id);
+                            }
+                          }}
+                          title={preset.description}
+                          className={`px-2.5 py-2 rounded-xl border text-right transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-violet-500/25 border-violet-400/65 text-white'
+                              : 'bg-[#090713]/80 border-white/10 hover:border-violet-400/35 text-slate-300'
+                          }`}
+                        >
+                          <div className="text-[11px] font-extrabold truncate">{preset.label}</div>
+                          <div className="text-[10px] text-slate-400 truncate mt-0.5">
+                            {preset.description}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 {/* Win Sound Effect */}
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 pt-2 border-t border-white/10">
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="settings-win-sound"
                       className="text-xs font-bold text-emerald-300"
                     >
-                      صدای برد (پیروزی)
+                      صدای برد (پیروزی) · {WIN_SOUND_PRESETS.length} مدل
                     </label>
                     <button
                       type="button"
@@ -908,13 +1034,13 @@ export const HubModals: React.FC<HubModalsProps> = ({
                 </div>
 
                 {/* Lose Sound Effect */}
-                <div className="space-y-1.5 pt-1 border-t border-white/10">
+                <div className="space-y-1.5 pt-2 border-t border-white/10">
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="settings-lose-sound"
                       className="text-xs font-bold text-rose-300"
                     >
-                      صدای باخت (شکست)
+                      صدای باخت (شکست) · {LOSE_SOUND_PRESETS.length} مدل
                     </label>
                     <button
                       type="button"
