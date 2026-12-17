@@ -37,9 +37,9 @@ jobs:
 
       - name: Install web dependencies & Capacitor
         run: |
-          npm install
+          npm install --legacy-peer-deps
           if [ ! -d "node_modules/@capacitor/android" ]; then
-            npm install @capacitor/core @capacitor/cli @capacitor/android
+            npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
           fi
 
       - name: Build web bundle
