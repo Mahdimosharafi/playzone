@@ -1,0 +1,8 @@
+{
+  "appId": "com.playzone.persian",
+  "appName": "PlayZone",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
